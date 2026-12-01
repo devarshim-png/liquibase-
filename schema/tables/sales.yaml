@@ -1,0 +1,38 @@
+table: "sales"
+current_version: "01M8RMWMMYJKETZVHNB4G2WHVG"
+definition:
+  columns:
+    - name: "id"
+      type: "BIGINT"
+      nullable: false
+      default: null
+  primary_key:
+    - "id"
+  indexes: []
+  constraints: []
+  dropped: false
+changesets:
+  - changeset_id: "01M8RMWMMYJKETZVHNB4G2WHVG"
+    action: "CREATE"
+    description: "Create sales"
+    timestamp: "2026-12-01T11:12:26Z"
+    author: "devarshi.m"
+    up:
+      sql: "CREATE TABLE \"sales\" (\"id\" BIGINT NOT NULL, PRIMARY KEY (\"id\"));"
+      operation:
+        op: "create_table"
+        definition:
+          columns:
+            - name: "id"
+              type: "BIGINT"
+              nullable: false
+              default: null
+          primary_key:
+            - "id"
+          indexes: []
+          constraints: []
+          dropped: false
+    down:
+      sql: "DROP TABLE \"sales\";"
+      operation:
+        op: "clear_definition"

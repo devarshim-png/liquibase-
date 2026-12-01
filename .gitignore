@@ -1,0 +1,6 @@
+logs/*
+!logs/.gitkeep
+liquibase-secure-6.0.0/env/
+*.trace.db
+schema/.lock
+schema/.commit-backup/

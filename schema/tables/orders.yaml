@@ -1,0 +1,66 @@
+table: "orders"
+current_version: "01M88ZHKC0T3RV5FYZX2CW9571"
+definition:
+  columns:
+    - name: "id"
+      type: "BIGINT"
+      nullable: false
+      default: null
+    - name: "email"
+      type: "VARCHAR"
+      nullable: true
+      default: null
+  primary_key:
+    - "id"
+  indexes: []
+  constraints: []
+  dropped: false
+changesets:
+  - changeset_id: "01M88ZEHPQN4A2SXBH0KEB57ZY"
+    action: "CREATE"
+    description: "Create orders"
+    timestamp: "2026-11-25T09:09:07Z"
+    author: "devarshi.m"
+    up:
+      sql: "CREATE TABLE \"orders\" (\"id\" BIGINT NOT NULL, PRIMARY KEY (\"id\"));"
+      operation:
+        op: "create_table"
+        definition:
+          columns:
+            - name: "id"
+              type: "BIGINT"
+              nullable: false
+              default: null
+          primary_key:
+            - "id"
+          indexes: []
+          constraints: []
+          dropped: false
+    down:
+      sql: "DROP TABLE \"orders\";"
+      operation:
+        op: "clear_definition"
+  - changeset_id: "01M88ZHKC0T3RV5FYZX2CW9571"
+    action: "ALTER"
+    description: "added column email to orders"
+    timestamp: "2026-11-25T09:10:47Z"
+    author: "devarshi.m"
+    up:
+      sql: "ALTER TABLE \"orders\" ADD COLUMN \"email\" VARCHAR;"
+      operation:
+        op: "add_column"
+        column:
+          name: "email"
+          type: "VARCHAR"
+          nullable: true
+          default: null
+    down:
+      sql: "ALTER TABLE \"orders\" DROP COLUMN \"email\";"
+      operation:
+        op: "drop_column"
+        name: "email"
+        expect:
+          name: "email"
+          type: "VARCHAR"
+          nullable: true
+          default: null

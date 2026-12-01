@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.33.xsd">
+
+    <!-- Already applied changes stay in changelog.sql. Do not edit them. -->
+    <include file="changelog.sql" relativeToChangelogFile="true"/>
+
+    <!-- New files in changes/ are applied in name order. -->
+    <includeAll path="changes" relativeToChangelogFile="true"/>
+</databaseChangeLog>
