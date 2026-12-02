@@ -1,0 +1,143 @@
+# Check every pull request against a temporary database.
+# After a merge to the promotion branch, apply the same changelog to dev, then
+# stage, then prod. Each environment reads its own secrets:
+#   LIQUIBASE_URL, LIQUIBASE_USERNAME, LIQUIBASE_PASSWORD
+# Prod waits for approval when the prod environment has required reviewers.
+
+name: Liquibase
+
+on:
+  pull_request:
+  push:
+    branches:
+      - cursor/initial-liquibase-poc
+      - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Database to update
+        type: choice
+        options:
+          - dev
+          - stage
+          - prod
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liquibase-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check changelog
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: demo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d demo"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # This login exists only inside the temporary database for this job.
+      LIQUIBASE_URL: jdbc:postgresql://127.0.0.1:5432/demo
+      LIQUIBASE_USERNAME: postgres
+      LIQUIBASE_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate, preview, and apply
+        run: |
+          set -euo pipefail
+          chmod +x pipeline/ci-liquibase.sh
+          pipeline/ci-liquibase.sh validate
+          pipeline/ci-liquibase.sh status --verbose
+          pipeline/ci-liquibase.sh update-sql
+          pipeline/ci-liquibase.sh update
+          pipeline/ci-liquibase.sh status
+
+  dev:
+    name: Apply to dev
+    runs-on: ubuntu-latest
+    needs: check
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
+    environment: dev
+    env:
+      TARGET_ENV: dev
+      LIQUIBASE_URL: ${{ secrets.LIQUIBASE_URL }}
+      LIQUIBASE_USERNAME: ${{ secrets.LIQUIBASE_USERNAME }}
+      LIQUIBASE_PASSWORD: ${{ secrets.LIQUIBASE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply pending changes
+        run: bash .github/workflows/apply.sh
+
+  stage:
+    name: Apply to stage
+    runs-on: ubuntu-latest
+    needs: [check, dev]
+    if: >-
+      always() && needs.check.result == 'success' &&
+      (
+        (github.event_name == 'push' && needs.dev.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && inputs.target == 'stage')
+      )
+    environment: stage
+    env:
+      TARGET_ENV: stage
+      LIQUIBASE_URL: ${{ secrets.LIQUIBASE_URL }}
+      LIQUIBASE_USERNAME: ${{ secrets.LIQUIBASE_USERNAME }}
+      LIQUIBASE_PASSWORD: ${{ secrets.LIQUIBASE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply pending changes
+        run: bash .github/workflows/apply.sh
+
+  prod:
+    name: Apply to prod
+    runs-on: ubuntu-latest
+    needs: [check, stage]
+    if: >-
+      always() && needs.check.result == 'success' &&
+      (
+        (github.event_name == 'push' && needs.stage.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && inputs.target == 'prod')
+      )
+    environment: prod
+    env:
+      TARGET_ENV: prod
+      LIQUIBASE_URL: ${{ secrets.LIQUIBASE_URL }}
+      LIQUIBASE_USERNAME: ${{ secrets.LIQUIBASE_USERNAME }}
+      LIQUIBASE_PASSWORD: ${{ secrets.LIQUIBASE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preview SQL
+        id: preview
+        run: |
+          set -euo pipefail
+          if [[ -z "${LIQUIBASE_URL}" || -z "${LIQUIBASE_USERNAME}" || -z "${LIQUIBASE_PASSWORD}" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+          chmod +x pipeline/ci-liquibase.sh
+          pipeline/ci-liquibase.sh update-sql | tee prod-update.sql
+      - name: Publish SQL preview
+        if: steps.preview.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-sql-preview
+          path: prod-update.sql
+      - name: Apply pending changes
+        run: bash .github/workflows/apply.sh
