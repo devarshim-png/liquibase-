@@ -1,0 +1,146 @@
+Liquibase Secure Version 6.0.0
+
+Getting Started
+--------------------------------------------
+Thanks for installing Liquibase Secure, the enterprise-ready distribution of Liquibase.
+Liquibase Secure is built for governance, compliance, and trusted database change across
+more than 60 platforms. This package includes all dependencies, configs, and examples to
+help you explore core concepts with direct command-line experience.
+
+To get started, follow the instructions below or refer to the documentation:
+https://docs.liquibase.com/secure/get-started-5-0
+
+Adding Liquibase to Your Path
+--------------------------------------------
+If you do not want to always provide an absolute path to the liquibase command,
+add `/path/to/installed/liquibase` to your PATH. If you selected this option
+during the installation process, this should have been done for you.
+
+Example Projects
+--------------------------------------------
+This installation contains an "examples" directory, which includes everything
+required to use Liquibase against a sample in-memory database.
+
+There are four projects under the examples directory:
+   * "examples/sql" directory shows how to use a SQL formatted changelog
+   * "examples/xml" directory shows how to use an XML formatted changelog
+   * "examples/json" directory shows how to use a JSON formatted changelog
+   * "examples/yaml" directory shows how to use a YAML formatted changelog
+
+All projects use the same setup and only differ in the changelog type.
+
+Setting Up Your Workspace
+-------------------------
+Copy the "examples" directory to another location on your machine.
+    * Installed location: "<chosen_install_dir>/liquibase/examples"
+    * Example new location: "<USER_HOME>/apps/liquibase-projects/examples"
+
+In all ".../examples/..." dirs, there is a liquibase.properties file,
+which provides default values that allow you to run CLI commands immediately with Liquibase.
+This file is pre-configured to point to the changelog you copied and the `start-h2` developer database.
+
+While not required, it is best practice to keep your changelogs in a unique and descriptive
+directory structure. Changelogs are normally stored in your version control system alongside
+your application code.
+
+Configuring Your liquibase.properties File
+--------------------------------------------
+*** NOTE: You do not need to change any settings to run Liquibase examples ***
+
+In your command line or Terminal app, navigate to one of the sql, xml, json, or yaml
+sub-directories in the examples directory to examine your pre-configured liquibase.properties files.
+
+The liquibase.properties file stores properties which rarely change, such as
+database connection information. Properties stored here save time and reduce the
+risk of mistyped command-line arguments. Any parameter that could be specified on
+the command line can also be specified in the properties file. If a parameter is
+specified in both, the command line value overrides the file value.
+
+Learn more: https://docs.liquibase.com/concepts/connections/creating-config-properties.html
+
+Starting the Example H2 Database
+--------------------------------------------
+H2 is a standard SQL database and can be used to simulate working in a more complex database.
+
+To start the example database:
+    * Open your command line or Terminal app
+    * Run `liquibase init start-h2`
+
+To stop the example database:
+    * Run `ctrl-c` in the terminal running `liquibase init start-h2`
+
+Notes:
+Running `liquibase init start-h2` starts local H2 databases on port 9090 and opens
+a browser to the database console on the same port. These databases do not persist
+data and will reset when the process ends.
+
+Running Your First Update
+-------------------------
+The main Liquibase command is `update`, which applies any changes not yet run in your changelog.
+
+Steps:
+1. Open a command-line or Terminal app.
+2. Navigate to your examples/sql (or xml, json, yaml) directory.
+3. Run: `liquibase update`
+
+You should see a message: "Update has been successful."
+Then refresh your developer database console page. You’ll see new tables:
+    - COMPANY
+    - DATABASECHANGELOG
+    - DATABASECHANGELOGLOCK
+    - PERSON
+
+Liquibase tracks changes with the DATABASECHANGELOG and DATABASECHANGELOGLOCK tables.
+The changelog also creates COMPANY and PERSON tables as defined in the sample changelog.
+
+Adding New ChangeSets
+---------------------
+Now that your database matches the defined state, you can add new changes.
+Open the sample changelog file and add new changeSets in your changelog's format (SQL, XML, JSON, or YAML).
+Run `liquibase update` again to apply them, then refresh your database console.
+
+Promoting Changes
+-----------------
+After testing, you can promote changes to your integration database. For example:
+`liquibase --url=jdbc:h2:tcp://localhost:9090/mem:integration update`
+
+By passing the `--url` parameter, you override the URL in liquibase.properties but
+keep other parameters intact.
+
+Standard Development Workflow
+-----------------------------
+For more details on the standard workflow, see:
+https://www.liquibase.org/get-started/developer-workflow
+
+Next Steps
+----------
+Now that you’ve run Liquibase Secure against a sample database, try it on your own databases.
+Just add your JDBC drivers to the "lib" directory in your Liquibase install folder and
+update the URL, username, and password in the liquibase.properties file.
+
+Check documentation for your specific database to confirm the correct URL format and driver.
+Then follow the standard workflow to manage changes safely and consistently.
+
+Liquibase Secure Features
+--------------------------------------------
+Liquibase Secure adds enterprise capabilities to this workflow, including:
+    * Policy enforcement to block risky or non-compliant changes
+    * Drift detection to catch unauthorized changes across environments
+    * SLA-backed patches for critical vulnerabilities
+    * Tamper-evident audit trails for compliance with SOX, HIPAA, PCI, GDPR, and more
+
+Help & Support
+--------------------------------------------
+For questions regarding Liquibase, you can:
+    * Post on Stack Overflow with the #liquibase tag: https://stackoverflow.com/questions/tagged/liquibase
+    * Ask in the Liquibase forum: https://forum.liquibase.org
+    * Review Liquibase documentation: https://docs.liquibase.com
+
+Enterprise Support:
+Liquibase Secure customers receive dedicated support. Visit https://support.liquibase.com
+or contact your Customer Success Manager.
+
+--------------------------------------------
+The program is subject to the license agreement, copyright, trademark, patent,
+and other laws.
+Copyright © 2026 Liquibase, Inc. All rights reserved.

@@ -4,3 +4,10 @@ liquibase-secure-6.0.0/env/
 *.trace.db
 schema/.lock
 schema/.commit-backup/
+
+# Connection configuration that stores database usernames and passwords
+liquibase.properties
+
+.DS_Store
+__pycache__/
+*.py[cod]
